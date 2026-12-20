@@ -1,3 +1,4 @@
+```luau
 --[[
   Claudius Hub – Death in the Box
   Place ID: 18781997723
@@ -122,8 +123,9 @@ local function tickMathQuiz()
     if question.Value == "" then return end
 
     local value = answer.Value
-    if value == nil or value == lastMathAnswer then return end
-    lastMathAnswer = value
+    local signature = tostring(question.Value) .. "|" .. tostring(value)
+    if value == nil or signature == lastMathAnswer then return end
+    lastMathAnswer = signature
 
     local submit = getRemote("SubmitAnswer")
     if not submit then return end
@@ -490,9 +492,9 @@ local function applyNightVision()
         if not nvEffect or not nvEffect.Parent then
             nvEffect = Instance.new("ColorCorrectionEffect")
             nvEffect.Name       = "ClaudiusNightVision"
-            nvEffect.Brightness = 0.15
-            nvEffect.Contrast   = 0.2
-            nvEffect.Saturation = 0.1
+            nvEffect.Brightness = 0.85
+            nvEffect.Contrast   = 0.25
+            nvEffect.Saturation = -0.15
             nvEffect.TintColor  = Color3.fromRGB(205, 255, 215)
             nvEffect.Parent     = lighting
         end
@@ -1084,53 +1086,6 @@ local function buildMainGUI()
         LayoutOrder = 1,
     })
 
-    mkLabel(infoF, {
-        Text = [[
-Exploits built from the game's own client scripts.
-
-• Auto Math Quiz – the correct answer is
-  replicated in workspace.Multiplayer.Games.
-  MathQuiz.Answer, so it is submitted through
-  Remote.SubmitAnswer.
-
-• Auto Reaction – fires Remote.ReactionTest
-  with a human delay and clears the
-  "ACCooldown" flag the anti-cheat sets.
-
-• Bomb Helper – DisarmBombClient marks the
-  bad wire with a BoolValue; the hub shows it.
-
-• Auto Defuse – cuts the two safe wires via
-  Remote.CutWire.
-
-• Player ESP – highlight + name over every
-  other player, through walls.
-
-• Card ESP – shows each player's cards
-  (and HIDDEN CARD) next to them.
-
-• Auto Potato – when you hold the hot
-  potato, aims at the nearest player and
-  clicks to throw it.
-
-• Night Vision – brightens the map with a
-  client-side lighting override.
-
-All actions are paced (0.25–0.7 s) because the
-game's ACDetect only watches click speed.
-
-AltGr+F / Alt+F unlocks the mouse.
-Drag the title bar; "–" minimizes.]],
-        Font           = Enum.Font.Gotham,
-        TextSize       = 13,
-        TextColor3     = C.textDim,
-        TextWrapped    = true,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        Size           = UDim2.new(1, 0, 0, 360),
-        LayoutOrder    = 2,
-    })
-
     -- ========================================================
     -- TAB: EXPLOITS
     -- ========================================================
@@ -1186,7 +1141,7 @@ Drag the title bar; "–" minimizes.]],
         end)
 
     local statusPanel = Instance.new("Frame")
-    statusPanel.Size             = UDim2.new(1, -20, 0, 90)
+    statusPanel.Size             = UDim2.new(1, -20, 0, 110)
     statusPanel.BackgroundColor3 = C.panel
     statusPanel.BorderSizePixel  = 0
     statusPanel.LayoutOrder      = 7
@@ -1213,6 +1168,14 @@ Drag the title bar; "–" minimizes.]],
         TextSize   = 12,
         TextColor3 = C.textDim,
         Position   = UDim2.new(0, 12, 0, 58),
+        Size       = UDim2.new(1, -24, 0, 18),
+    })
+
+    UI.potatoLbl = mkLabel(statusPanel, {
+        Text       = "Potato:  none   throwable: false",
+        TextSize   = 12,
+        TextColor3 = C.textDim,
+        Position   = UDim2.new(0, 12, 0, 80),
         Size       = UDim2.new(1, -24, 0, 18),
     })
 
@@ -1363,7 +1326,7 @@ local function refreshStats()
     end
 
     if #lines == 0 then lines[#lines + 1] = "No stats available." end
-    UI.statsLbl.Text = table.concat(lines, "\\n")
+    UI.statsLbl.Text = table.concat(lines, "\n")
 end
 
 -- ========================================================
@@ -1380,6 +1343,15 @@ local function refreshGameLabels()
         local active = react and react.isActive and react.isActive.Value
         UI.reactLbl.Text = "Reaction round:  " .. (active and "ACTIVE" or "idle")
         UI.reactLbl.TextColor3 = active and C.green or C.textDim
+    end
+    if UI.potatoLbl then
+        local potato = workspace:FindFirstChild("HotPotato")
+        local holder = potato and potato:FindFirstChild("CurrentHolder")
+        local canThrow = potato and potato:FindFirstChild("CanBeThrown")
+        local h = holder and holder.Value
+        UI.potatoLbl.Text = "Potato:  " .. (h and h.Name or "none")
+            .. "   throwable: " .. tostring(canThrow and canThrow.Value)
+        UI.potatoLbl.TextColor3 = (h == player) and C.green or C.textDim
     end
 end
 
@@ -1452,3 +1424,4 @@ task.spawn(function()
         print("[Claudius] FATAL init error: " .. tostring(err))
     end
 end)
+```
